@@ -44,10 +44,10 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 
 INSERT INTO users (username, password, full_name, role) VALUES
-('admin', 'admin123', 'Jerico B. Salac', 'Admin'),
-('Naranjo', 'Naranjo123', 'Harlan Naranjo', 'Manager'),
-('Bari', 'Bari123', 'Paul James Bari', 'Staff'),
-('Boniao', 'Boniao123', 'Mark John Boniao', 'Customer'),
+('admin', 'admin123', 'Jerico B. Salac', 'Cashier'),
+('Naranjo', 'Naranjo123', 'Harlan Naranjo', 'Cashier'),
+('Bari', 'Bari123', 'Paul James Bari', 'Cashier'),
+('Boniao', 'Boniao123', 'Mark John Boniao', 'Cashier'),
 ('Camilo', 'Camilo23', 'Jedrel Camilo', 'Cashier');
 
 INSERT INTO products (product_name, category, price, stock_quantity) VALUES
