@@ -1,8 +1,8 @@
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
 import java.sql.*;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class Products extends JFrame {
     private final Color DARK = new Color(18, 24, 38);
@@ -224,5 +224,3 @@ public class Products extends JFrame {
         SwingUtilities.invokeLater(Products::new);
     }
 }
-Compose
-Write to PIT ni sir Nel
