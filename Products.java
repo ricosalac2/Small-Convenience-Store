@@ -4,7 +4,7 @@ import java.sql.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
-public class Products extends JFrame {
+public class Product extends JFrame {
     private final Color DARK = new Color(18, 24, 38);
     private final Color CARD = new Color(30, 41, 59);
     private final Color TEAL = new Color(0, 200, 160);
@@ -17,7 +17,7 @@ public class Products extends JFrame {
     private JTextField stockField = new JTextField();
     private int selectedId = -1;
 
-    public Products() {
+    public Product() {
         setTitle("Small Convenience Store POS - Products");
         setSize(1000, 700);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
