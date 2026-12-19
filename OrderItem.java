@@ -10,7 +10,7 @@ public class OrderItem {
         this.productId = productId;
         this.productName = productName;
         this.quantity = quantity;
-        // Auto compute subtotal - hindi na mano-mano
+        
         this.subtotal = quantity * price;
     }
 
