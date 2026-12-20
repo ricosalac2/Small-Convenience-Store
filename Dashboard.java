@@ -39,7 +39,7 @@ public class Dashboard extends JFrame {
         salesBtn.addActionListener(e -> new Sales(cashier));
         paymentBtn.addActionListener(e -> new Payment());
         reportsBtn.addActionListener(e -> new SalesReports().setVisible(true));
-        orderItemBtn.addActionListener(e -> new OrderItem());
+        orderItemBtn.addActionListener(e -> new OrderItem().setVisible(true));
         logoutBtn.addActionListener(e -> {
             new LoginForm();
             dispose();

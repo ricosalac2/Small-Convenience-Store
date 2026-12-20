@@ -130,7 +130,7 @@ public class OrderItem extends JFrame {
         model.setRowCount(0);
         String sql = "SELECT oi.item_id, oi.sale_id, oi.product_id, p.product_name, "
                 + "oi.quantity, oi.subtotal "
-                + "FROM order_items oi "
+                + "FROM sale_items oi "
                 + "LEFT JOIN products p ON p.product_id = oi.product_id "
                 + "WHERE p.product_name LIKE ? OR CAST(oi.sale_id AS CHAR) LIKE ? "
                 + "ORDER BY oi.item_id DESC";
@@ -170,7 +170,7 @@ public class OrderItem extends JFrame {
 
         try (Connection conn = connect();
              PreparedStatement ps = conn.prepareStatement(
-                     "DELETE FROM order_items WHERE item_id = ?")) {
+                     "DELETE FROM sale_items WHERE item_id = ?")) {
             ps.setInt(1, itemId);
             ps.executeUpdate();
             loadItems(searchField.getText().trim());
