@@ -25,16 +25,18 @@ public class Dashboard extends JFrame {
         header.add(title, BorderLayout.WEST);
         header.add(user, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
-        JPanel panel = new JPanel(new GridLayout(2, 2, 18, 18));
+        JPanel panel = new JPanel(new GridLayout(3, 2, 18, 18));
         panel.setBackground(DARK);
         panel.setBorder(BorderFactory.createEmptyBorder(25, 35, 25, 35));
         JButton productsBtn = menuButton("PRODUCTS");
         JButton salesBtn = menuButton("SALES");
         JButton paymentBtn = menuButton("PAYMENT");
         JButton logoutBtn = menuButton("LOGOUT");
+        JButton reportsBtn = menuButton("SALES REPORTS");
         productsBtn.addActionListener(e -> new Products());
         salesBtn.addActionListener(e -> new Sales(cashier));
         paymentBtn.addActionListener(e -> new Payment());
+        reportsBtn.addActionListener(e -> new SalesReports());
         logoutBtn.addActionListener(e -> {
             new LoginForm();
             dispose();
@@ -42,7 +44,9 @@ public class Dashboard extends JFrame {
         panel.add(productsBtn);
         panel.add(salesBtn);
         panel.add(paymentBtn);
+        panel.add(reportsBtn);
         panel.add(logoutBtn);
+        
         add(panel, BorderLayout.CENTER);
         setLocationRelativeTo(null);
         setVisible(true);
