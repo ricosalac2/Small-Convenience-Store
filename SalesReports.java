@@ -1,84 +1,156 @@
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.table.*;
 import java.awt.*;
 import java.sql.*;
 
 public class SalesReports extends JFrame {
-    private DefaultTableModel model = new DefaultTableModel(
-        new String[]{"Sale ID", "Date", "Total", "Payment Method", "Amount Paid", "Change"}, 0);
-    private JTable table = new JTable(model);
-    private JTextField txtSearch = new JTextField(15);
-    private JLabel lblTotalSales = new JLabel("Total Sales: 0.00");
-    private JLabel lblTransactions = new JLabel("Transactions: 0");
+    private DefaultTableModel model;
+    private JTextField searchField;
+    private JLabel totalLabel;
+
+    private final Color BG = new Color(7, 28, 45);
+    private final Color TABLE_BG = new Color(54, 105, 143);
+    private final Color HEADER_BG = new Color(6, 24, 40);
+    private final Color TEAL = new Color(0, 180, 170);
+    private final Color BLUE = new Color(30, 130, 180);
 
     public SalesReports() {
-        setTitle("Sales Reports");
-        setSize(800, 450);
+        setTitle("Small Convenience Store POS - Sales Reports");
+        setSize(1000, 600);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));
+        getContentPane().setBackground(BG);
 
-        JPanel top = new JPanel();
-        top.add(new JLabel("Search Sale ID / Date:"));
-        top.add(txtSearch);
-        JButton btnSearch = new JButton("Search");
-        JButton btnRefresh = new JButton("Refresh");
-        top.add(btnSearch);
-        top.add(btnRefresh);
-        add(top, BorderLayout.NORTH);
+        JLabel title = new JLabel("CONVENIENCE POS - SALES REPORTS");
+        title.setFont(new Font("Arial", Font.BOLD, 28));
+        title.setForeground(Color.WHITE);
+        title.setBorder(BorderFactory.createEmptyBorder(18, 20, 5, 20));
+        add(title, BorderLayout.NORTH);
 
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        JPanel center = new JPanel(new BorderLayout(10, 10));
+        center.setBackground(BG);
+        center.setBorder(BorderFactory.createEmptyBorder(10, 20, 15, 20));
 
-        JPanel bottom = new JPanel();
-        bottom.add(lblTransactions);
-        bottom.add(Box.createHorizontalStrut(30));
-        bottom.add(lblTotalSales);
-        add(bottom, BorderLayout.SOUTH);
+        JPanel top = new JPanel(new BorderLayout(10, 0));
+        top.setBackground(BG);
+        searchField = new JTextField();
+        searchField.setFont(new Font("Arial", Font.PLAIN, 15));
+        top.add(searchField, BorderLayout.CENTER);
 
-        btnSearch.addActionListener(e -> loadReports(txtSearch.getText().trim()));
-        btnRefresh.addActionListener(e -> {
-            txtSearch.setText("");
-            loadReports("");
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        buttons.setBackground(BG);
+        JButton searchBtn = styledButton("SEARCH", TEAL);
+        JButton refreshBtn = styledButton("REFRESH", BLUE);
+        buttons.add(searchBtn);
+        buttons.add(refreshBtn);
+        top.add(buttons, BorderLayout.EAST);
+        center.add(top, BorderLayout.NORTH);
+
+        model = new DefaultTableModel(new String[]{
+                "Sale ID", "Date", "Total", "Payment Method", "Amount Paid", "Change"}, 0) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        };
+
+        JTable table = new JTable(model);
+        table.setFont(new Font("Arial", Font.PLAIN, 14));
+        table.setRowHeight(30);
+        table.setBackground(TABLE_BG);
+        table.setForeground(Color.WHITE);
+        table.setGridColor(new Color(140, 180, 205));
+        table.setSelectionBackground(new Color(35, 80, 115));
+        table.setSelectionForeground(Color.WHITE);
+
+        JTableHeader header = table.getTableHeader();
+        header.setFont(new Font("Arial", Font.BOLD, 14));
+        header.setBackground(HEADER_BG);
+        header.setForeground(Color.WHITE);
+        header.setPreferredSize(new Dimension(0, 36));
+
+        int[] widths = {80, 230, 120, 180, 160, 140};
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer();
+        renderer.setHorizontalAlignment(JLabel.LEFT);
+        renderer.setBackground(TABLE_BG);
+        renderer.setForeground(Color.WHITE);
+        renderer.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 0));
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+            table.getColumnModel().getColumn(i).setCellRenderer(renderer);
+        }
+
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.getViewport().setBackground(TABLE_BG);
+        scroll.setBorder(BorderFactory.createLineBorder(TABLE_BG));
+        center.add(scroll, BorderLayout.CENTER);
+
+        totalLabel = new JLabel("Total Sales: 0.00");
+        totalLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        totalLabel.setForeground(Color.WHITE);
+
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.setBackground(BG);
+        bottom.add(totalLabel, BorderLayout.WEST);
+        JButton backBtn = styledButton("BACK", new Color(200, 60, 60));
+        backBtn.addActionListener(e -> dispose());
+        bottom.add(backBtn, BorderLayout.EAST);
+        center.add(bottom, BorderLayout.SOUTH);
+
+        add(center, BorderLayout.CENTER);
+
+        searchBtn.addActionListener(e -> loadSales(searchField.getText().trim()));
+        refreshBtn.addActionListener(e -> {
+            searchField.setText("");
+            loadSales("");
         });
 
-        loadReports("");
+        loadSales("");
     }
 
-    private void loadReports(String keyword) {
+    private JButton styledButton(String text, Color color) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Arial", Font.BOLD, 14));
+        btn.setBackground(color);
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setPreferredSize(new Dimension(120, 36));
+        return btn;
+    }
+
+    private void loadSales(String keyword) {
         model.setRowCount(0);
-        double totalSales = 0;
-        int transactions = 0;
-        String sql = "SELECT s.id, s.sale_date, s.total_amount, p.payment_method, p.amount_paid, p.change_amount " +
-                     "FROM sales s LEFT JOIN payments p ON p.sale_id = s.id " +
-                     "WHERE CAST(s.id AS CHAR) LIKE ? OR CAST(s.sale_date AS CHAR) LIKE ? " +
-                     "ORDER BY s.id DESC";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pst = conn.prepareStatement(sql)) {
-            pst.setString(1, "%" + keyword + "%");
-            pst.setString(2, "%" + keyword + "%");
-            ResultSet rs = pst.executeQuery();
+        double grandTotal = 0;
+        String sql = "SELECT s.sale_id, s.sale_date, s.total_amount, "
+                + "p.payment_method, p.amount_paid, p.change_amount "
+                + "FROM sales s LEFT JOIN payments p ON p.sale_id = s.sale_id "
+                + "WHERE CAST(s.sale_id AS CHAR) LIKE ? OR p.payment_method LIKE ? "
+                + "ORDER BY s.sale_id DESC";
+
+        try (Connection conn = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/convenience_pos", "root", "");
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, "%" + keyword + "%");
+            ps.setString(2, "%" + keyword + "%");
+            ResultSet rs = ps.executeQuery();
+
             while (rs.next()) {
                 double total = rs.getDouble("total_amount");
-                totalSales += total;
-                transactions++;
+                grandTotal += total;
                 model.addRow(new Object[]{
-                    rs.getInt("id"),
-                    rs.getTimestamp("sale_date"),
-                    String.format("%.2f", total),
-                    rs.getString("payment_method"),
-                    String.format("%.2f", rs.getDouble("amount_paid")),
-                    String.format("%.2f", rs.getDouble("change_amount"))
+                        rs.getInt("sale_id"),
+                        rs.getTimestamp("sale_date"),
+                        String.format("%.2f", total),
+                        rs.getString("payment_method"),
+                        String.format("%.2f", rs.getDouble("amount_paid")),
+                        String.format("%.2f", rs.getDouble("change_amount"))
                 });
             }
-        } catch (SQLException e) {
-            model.addRow(new Object[]{1, "2026-12-19", "150.00", "Cash", "200.00", "50.00"});
-            model.addRow(new Object[]{2, "2026-12-19", "75.00", "Cash", "100.00", "25.00"});
-            totalSales = 225.00;
-            transactions = 2;
-            System.out.println("Database load failed, sample data shown: " + e.getMessage());
+            totalLabel.setText("Total Sales: " + String.format("%.2f", grandTotal));
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(),
+                    "Database Error", JOptionPane.ERROR_MESSAGE);
         }
-        lblTotalSales.setText("Total Sales: " + String.format("%.2f", totalSales));
-        lblTransactions.setText("Transactions: " + transactions);
     }
 
     public static void main(String[] args) {

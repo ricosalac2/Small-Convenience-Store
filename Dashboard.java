@@ -31,12 +31,15 @@ public class Dashboard extends JFrame {
         JButton productsBtn = menuButton("PRODUCTS");
         JButton salesBtn = menuButton("SALES");
         JButton paymentBtn = menuButton("PAYMENT");
-        JButton logoutBtn = menuButton("LOGOUT");
         JButton reportsBtn = menuButton("SALES REPORTS");
+        JButton orderItemBtn = menuButton("ORDER ITEM");
+        JButton logoutBtn = menuButton("LOGOUT");
+
         productsBtn.addActionListener(e -> new Products());
         salesBtn.addActionListener(e -> new Sales(cashier));
         paymentBtn.addActionListener(e -> new Payment());
-        reportsBtn.addActionListener(e -> new SalesReports());
+        reportsBtn.addActionListener(e -> new SalesReports().setVisible(true));
+        orderItemBtn.addActionListener(e -> new OrderItem());
         logoutBtn.addActionListener(e -> {
             new LoginForm();
             dispose();
@@ -45,6 +48,7 @@ public class Dashboard extends JFrame {
         panel.add(salesBtn);
         panel.add(paymentBtn);
         panel.add(reportsBtn);
+        panel.add(orderItemBtn);
         panel.add(logoutBtn);
         
         add(panel, BorderLayout.CENTER);
